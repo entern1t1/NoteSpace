@@ -4,7 +4,7 @@
 
 - 支持 Android 8.0（API 26）及以上系统
 - 原生 Android Java、系统 SQLite、仅 WebDAV 使用 OkHttp 4.12（及其传递依赖）；R8 压缩后安装包约 210 KiB
-- [下载 1.0.0 APK](https://github.com/entern1t1/NoteSpace/releases/tag/v1.0.0)
+- [下载最新版 APK](https://github.com/entern1t1/NoteSpace/releases/latest)
 - 可选 WebDAV 手动同步，不配置也可以正常使用
 
 ## 界面
@@ -19,6 +19,8 @@
 |:--:|:--:|
 | <img src="docs/v100-dark-320dp.png" width="240"> | <img src="docs/v100-about.png" width="240"> |
 
+1.0.1 更新设置：<img src="docs/v101-update-settings-320dp.png" width="240">
+
 ## 功能
 
 - 首页新建笔记或今日日记；标题、正文、笔记本、标签、置顶状态和创建/修改日期。
@@ -27,6 +29,10 @@
 - 通过 Android 系统文件选择器导出全部未永久删除笔记为 JSON（包括回收站），导入相同笔记时跳过，相同标识但内容不同时另建导入副本；支持 UTF-8 Markdown / TXT 导入为单独笔记。
 - 主题跟随系统、浅色与深色；关于页显示开发者 GitHub 主页、项目源码、版本更新和许可。
 - 支持手动配置 HTTPS WebDAV、测试连接、明确确认创建专用目录、手动同步。
+
+## 版本更新
+
+1.0.1 起，在笔记列表前台空闲时通过 HTTPS 检查本项目 GitHub 最新正式版本，最多每 12 小时一次；编辑笔记、搜索输入、同步过程中不弹窗。设置中的“检查更新”可以手动检查。支持查看更新说明、稍后提醒、忽略该版本，选择下载时才通过系统浏览器打开验证后的官方 APK 链接，再由用户使用 Android 系统安装界面确认覆盖安装；若网络或地区无法访问 GitHub，请稍后重试或使用官方发布页。不会自动下载、安装或上传笔记和账号；网络不可用仍可正常离线使用。首次需要手动覆盖安装 1.0.1，之后才具备更新提醒。
 
 ## WebDAV 同步
 
@@ -62,6 +68,8 @@ gradle :app:assembleRelease
 测试目录含纯 Java 笔记/版本图/HTTPS 地址逻辑测试、源码安全守卫、独立 Android synthetic fixture。fixture 使用单独安装包和专用 UID，仅合成笔记和虚假凭据，禁止互联网权限，不要将 fixture 制作为正式应用的一部分。
 
 ## 实际验证
+
+1.0.0 的原始基础功能验证如下；1.0.1 实际验证了 42 项静态守卫、16 项独立 Android 更新解析测试、9 项正式签名 APK 覆盖安装/保留笔记/编辑不弹窗/320dp（115% 字号）设置操作。真实新版本弹窗和地区 GitHub 下载情况尚待上线后验证。
 
 - 122 项离线检查：87 项纯 Java 模型/冲突合并/HTTPS 地址测试，35 项源码安全检查。
 - 51 项 Android 测试：真实 SQLite、Keystore、事务回滚和 WebDAV 请求约束。

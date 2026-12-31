@@ -23,13 +23,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
  final Handler main=new Handler(Looper.getMainLooper());final ExecutorService worker=Executors.newSingleThreadExecutor();
- NoteStore store;Secrets secrets;SharedPreferences prefs;boolean dark,closed,busy;AtomicBoolean stop;
+ NoteStore store;Secrets secrets;SharedPreferences prefs;boolean dark,closed,busy,resumed;AtomicBoolean stop;
  int paper,card,ink,muted,accent,nav;LinearLayout root;EditText searchBox,title,body,book,tags;TextView saveState,pinButton,countLabel,notebookButton,emptyHeading,emptyDetail,emptyButton,editorHead;LinearLayout editorMeta;View editorTitleGap,editorMetaGap,editorSaveGap;boolean editorCompact;
  ListView list;NotesAdapter adapter;String screen="home",query="",notebook="";int filter=0;
  Note active;boolean persisted;Runnable pendingSave,pendingSearch;String pendingExportId="";
  static final int BACKUP_EXPORT=101,BACKUP_IMPORT=102,NOTE_EXPORT=103,TEXT_IMPORT=104;
  @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("ui",0);store=new NoteStore(this);secrets=new Secrets(this);colors();if(b!=null){query=b.getString("query","");notebook=b.getString("notebook","");filter=b.getInt("filter",0);pendingExportId=b.getString("exportId","");String id=b.getString("edit","");Note n=id.isEmpty()?null:store.get(id);if(n!=null&&!n.deleted&&!n.trash){showEditor(n,true);return;}if(b.getBoolean("settings")){showSettings();return;}}showHome();}
- @Override protected void onPause(){flush();super.onPause();}
+ @Override protected void onResume(){super.onResume();resumed=true;if(screen.equals("home"))scheduleUpdate();}
+ @Override protected void onPause(){resumed=false;flush();super.onPause();}
+ boolean mayAutoUpdate(){return resumed&&!closed&&!busy&&screen.equals("home")&&(searchBox==null||!searchBox.hasFocus());}
+ void scheduleUpdate(){ReleaseUpdater.schedule(this,"NoteSpace",this::mayAutoUpdate);}
  @Override protected void onSaveInstanceState(Bundle b){flush();b.putString("query",query);b.putString("notebook",notebook);b.putInt("filter",filter);b.putString("exportId",pendingExportId);b.putBoolean("settings",screen.equals("settings"));if(active!=null&&screen.equals("editor"))b.putString("edit",active.id);super.onSaveInstanceState(b);}
  @Override protected void onDestroy(){closed=true;if(pendingSave!=null)main.removeCallbacks(pendingSave);if(pendingSearch!=null)main.removeCallbacks(pendingSearch);if(stop!=null)stop.set(true);worker.shutdownNow();super.onDestroy();}
  int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -53,7 +56,7 @@ public class MainActivity extends Activity {
  }
  String date(long millis){return new SimpleDateFormat("M月d日 HH:mm",Locale.CHINA).format(new Date(millis));}
  String today(){return new SimpleDateFormat("yyyy年M月d日 EEEE",Locale.CHINA).format(new Date());}
- void showHome(){if(!flush())return;hideKeyboard();screen="home";active=null;persisted=false;title=body=book=tags=null;page();
+ void showHome(){if(!flush())return;hideKeyboard();screen="home";active=null;persisted=false;title=body=book=tags=null;page();if(resumed)scheduleUpdate();
   LinearLayout top=row();TextView h=label("笺间",30,ink,true);top.addView(h,new LinearLayout.LayoutParams(0,dp(50),1));h.setGravity(Gravity.CENTER_VERTICAL);
   top.addView(button("设置",this::showSettings),dp(66),dp(45));root.addView(top);
   countLabel=label("把日常写下一点。",13,muted,false);root.addView(countLabel,-1,dp(24));gap(root,8);
@@ -118,7 +121,7 @@ public class MainActivity extends Activity {
   setting(content,"测试连接","只读取专用文件夹，不写入",()->network(0));setting(content,"创建专用云文件夹","仅创建已填写的目录",this::createCloud);setting(content,"手动同步","合并云端和本地笔记，保留冲突副本",this::confirmSync);
   setting(content,"清除本机连接","不会删除云端或本机笔记",()->dialog().setTitle("清除已保存的连接？").setMessage("不会删除任何笔记。").setPositiveButton("清除",(d,w)->{if(secrets.clear())showSettings();else brief("清除失败");}).setNegativeButton("取消",null).show());
   section(content,"导入与备份");setting(content,"导出全部笔记 JSON","包括回收站；不包含账号或密码",()->confirmBackup(true));setting(content,"导入备份 JSON","同名标识冲突时另存副本",()->confirmBackup(false));setting(content,"导入 Markdown / TXT","新建一条笔记，保留原文",()->openDocument(TEXT_IMPORT,"*/*"));
-  section(content,"关于");setting(content,"关于笺间","版本 "+version(),this::about);gap(content,12);
+  section(content,"关于");setting(content,"检查更新","GitHub · "+version(),()->ReleaseUpdater.check(this,"NoteSpace",true,()->resumed&&!closed&&!busy&&screen.equals("settings")));setting(content,"关于笺间","版本 "+version(),this::about);gap(content,12);
   TextView privacy=label("笔记默认只保存在本机。没有广告、分析服务、后台定时同步。手动同步时，独立 WebDAV 文件夹会保留版本历史。备份文件和云端 JSON 未额外加密，请妥善保管。",13,muted,false);privacy.setLineSpacing(dp(3),1f);content.addView(privacy);gap(content,15);
  }
  void section(LinearLayout host,String text){gap(host,12);TextView t=label(text,15,accent,true);host.addView(t,-1,dp(26));}

@@ -1,0 +1,1 @@
+UpdaterTest.java is a separate synthetic Android Activity fixture. Compile it with the production ReleaseUpdater.java in a separate APK/application ID and register the fixture Activity. No network permission or real credentials; 16 cases cover stable versions, wrong URLs, fallback, draft/prerelease, malformed JSON. Not included in the production APK.

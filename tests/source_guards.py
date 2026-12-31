@@ -4,12 +4,13 @@ p=Path(__file__).resolve().parents[1]
 src=p/'app/src/main/java/com/xz1/notespace'
 m=ET.parse(p/'app/src/main/AndroidManifest.xml').getroot();ns='{http://schemas.android.com/apk/res/android}';app=m.find('application')
 a=(src/'MainActivity.java').read_text(encoding='utf8');d=(src/'DavClient.java').read_text(encoding='utf8');s=(src/'Secrets.java').read_text(encoding='utf8');st=(src/'NoteStore.java').read_text(encoding='utf8');c=(src/'NoteCodec.java').read_text(encoding='utf8')
+u=(src/'ReleaseUpdater.java').read_text(encoding='utf8')
 checks=[
  {x.get(ns+'name') for x in m.findall('uses-permission')}=={'android.permission.INTERNET'},
  app.get(ns+'allowBackup')=='false',app.get(ns+'usesCleartextTraffic')=='false',
  not app.findall('service') and not app.findall('receiver'),
  'new ListView(this)' in a and 'BaseAdapter' in a,
- 'main.postDelayed(pendingSave,550)' in a and 'onPause(){flush()' in a and 'onSaveInstanceState(Bundle b){flush()' in a,
+ 'main.postDelayed(pendingSave,550)' in a and 'onPause(){resumed=false;flush()' in a and 'onSaveInstanceState(Bundle b){flush()' in a,
  'SQLiteOpenHelper' in st and 'd.beginTransaction()' in st and 'd.setTransactionSuccessful()' in st,
  'substr(b,1,240)' in st and 'instr(lower(b),lower(?))' in st,
  'ACTION_CREATE_DOCUMENT' in a and 'ACTION_OPEN_DOCUMENT' in a,
@@ -39,6 +40,13 @@ checks=[
  'body.hasFocus()&&root.getHeight()<dp(340)' in a and 'title.setVisibility(vis)' in a and 'editorMeta.setVisibility(vis)' in a,
  'updateEditorCompact()' in a and 'addOnGlobalLayoutListener' in a,
  'emptyHeading.setText(' in a and 'emptyDetail.setText(' in a,
+ 'screen.equals("home")&&(searchBox==null||!searchBox.hasFocus())' in a and 'resumed&&!closed&&!busy' in a,
+ 'ReleaseUpdater.schedule(this,"NoteSpace",this::mayAutoUpdate)' in a and 'ReleaseUpdater.check(this,"NoteSpace",true' in a,
+ u.count('!allowed.getAsBoolean()')>=2 and 'a.hasWindowFocus()&&allowed.getAsBoolean()' in u,
+ 'https://api.github.com/repos/entern1t1/' in u and 'setInstanceFollowRedirects(false)' in u,
+ 'ACTION_VIEW' in u and 'REQUEST_INSTALL_PACKAGES' not in u and 'android.permission' not in u,
+ '256*1024' in u and 'setConnectTimeout(5000)' in u and 'setReadTimeout(6000)' in u,
+ 'compare(tag,current)<=0' in u and 'page.equals(r.optString("html_url"))' in u and 'url.equals(root+"download/"+tag+"/"+name)' in u,
 ]
 assert all(checks),[i+1 for i,v in enumerate(checks) if not v]
 print(len(checks),'native local persistence/privacy/cloud integration source guards passed')
