@@ -1,6 +1,6 @@
 # 笺间 · NoteSpace
 
-笺间是一款为 Sony Xperia XZ1 等老款安卓手机和小屏设备制作的轻量笔记本。记录读书摘记、灵感、日记以及日常文字，离线就能用。界面采用白底蓝色系列图标、圆角卡片、浅色与深色外观；没有商业广告、信息流、分析 SDK 或后台定时同步。
+笺间是一款轻量的离线笔记本，用于记录读书摘记、灵感、日记以及日常文字。支持标签整理、Markdown 和可选 WebDAV 同步；笔记默认在本机保存，连接密码使用 Android Keystore 加密保存。采用原生 Android Java 与系统 SQLite，适配普通及小屏设备，没有商业广告、信息流、分析 SDK 或后台定时同步。
 
 - 支持 Android 8.0（API 26）及以上系统
 - 原生 Android Java、系统 SQLite、仅 WebDAV 使用 OkHttp 4.12（及其传递依赖）；R8 压缩后安装包约 210 KiB
@@ -17,7 +17,7 @@
 
 | 320dp 小屏深色 | 关于 |
 |:--:|:--:|
-| <img src="docs/v100-dark-320dp.png" width="240"> | <img src="docs/v100-about.png" width="240"> |
+| <img src="docs/v100-dark-320dp.png" width="240"> | <img src="docs/v102-about-320dp.png" width="240"> |
 
 1.0.1 更新设置：<img src="docs/v101-update-settings-320dp.png" width="240">
 
@@ -68,6 +68,8 @@ gradle :app:assembleRelease
 测试目录含纯 Java 笔记/版本图/HTTPS 地址逻辑测试、源码安全守卫、独立 Android synthetic fixture。fixture 使用单独安装包和专用 UID，仅合成笔记和虚假凭据，禁止互联网权限，不要将 fixture 制作为正式应用的一部分。
 
 ## 实际验证
+
+1.0.2 为关于页面文案调整，已验证原签名覆盖安装、原笔记保留和 320dp/115% 字号新版关于页（7 项界面断言），42 项静态守卫通过。
 
 1.0.0 的原始基础功能验证如下；1.0.1 实际验证了 42 项静态守卫、16 项独立 Android 更新解析测试、9 项正式签名 APK 覆盖安装/保留笔记/编辑不弹窗/320dp（115% 字号）设置操作。真实新版本弹窗和地区 GitHub 下载情况尚待上线后验证。
 
