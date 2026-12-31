@@ -116,12 +116,13 @@ public class MainActivity extends Activity {
  void permanent(Note n){dialog().setTitle("永久删除这条笔记？").setMessage("这会从笔记列表及回收站删除当前正文，之后无法在应用内恢复。已同步的历史版本文件可能仍保留旧正文；这不是安全擦除。下一次手动同步会发布删除状态。").setNegativeButton("取消",null).setPositiveButton("永久删除",(d,w)->{try{store.save(n.edit("","","","",false,false,true));refreshList();brief("已删除");}catch(Exception e){brief("删除失败");}}).show();}
  void showSettings(){if(!flush())return;hideKeyboard();screen="settings";active=null;title=body=book=tags=null;page();header("设置",this::showHome);
   ScrollView scroll=new ScrollView(this);LinearLayout content=v();scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+  section(content,"版本更新");setting(content,"检查更新","GitHub · "+version(),()->ReleaseUpdater.check(this,"NoteSpace",true,()->resumed&&!closed&&!busy&&screen.equals("settings")));
   section(content,"外观");setting(content,"主题",new String[]{"跟随系统","浅色","深色"}[Math.max(0,Math.min(2,prefs.getInt("theme",0)))],this::chooseTheme);
   section(content,"云端同步 · 可选");setting(content,"WebDAV 连接",secrets.saved()?"已配置 · 仅本机加密保存":"未配置 · 本地可正常使用",this::connectionDialog);
   setting(content,"测试连接","只读取专用文件夹，不写入",()->network(0));setting(content,"创建专用云文件夹","仅创建已填写的目录",this::createCloud);setting(content,"手动同步","合并云端和本地笔记，保留冲突副本",this::confirmSync);
   setting(content,"清除本机连接","不会删除云端或本机笔记",()->dialog().setTitle("清除已保存的连接？").setMessage("不会删除任何笔记。").setPositiveButton("清除",(d,w)->{if(secrets.clear())showSettings();else brief("清除失败");}).setNegativeButton("取消",null).show());
   section(content,"导入与备份");setting(content,"导出全部笔记 JSON","包括回收站；不包含账号或密码",()->confirmBackup(true));setting(content,"导入备份 JSON","同名标识冲突时另存副本",()->confirmBackup(false));setting(content,"导入 Markdown / TXT","新建一条笔记，保留原文",()->openDocument(TEXT_IMPORT,"*/*"));
-  section(content,"关于");setting(content,"检查更新","GitHub · "+version(),()->ReleaseUpdater.check(this,"NoteSpace",true,()->resumed&&!closed&&!busy&&screen.equals("settings")));setting(content,"关于笺间","版本 "+version(),this::about);gap(content,12);
+  section(content,"关于");setting(content,"关于笺间","版本 "+version(),this::about);gap(content,12);
   TextView privacy=label("笔记默认只保存在本机。没有广告、分析服务、后台定时同步。手动同步时，独立 WebDAV 文件夹会保留版本历史。备份文件和云端 JSON 未额外加密，请妥善保管。",13,muted,false);privacy.setLineSpacing(dp(3),1f);content.addView(privacy);gap(content,15);
  }
  void section(LinearLayout host,String text){gap(host,12);TextView t=label(text,15,accent,true);host.addView(t,-1,dp(26));}

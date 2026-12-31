@@ -47,6 +47,7 @@ checks=[
  'ACTION_VIEW' in u and 'REQUEST_INSTALL_PACKAGES' not in u and 'android.permission' not in u,
  '256*1024' in u and 'setConnectTimeout(5000)' in u and 'setReadTimeout(6000)' in u,
  'compare(tag,current)<=0' in u and 'page.equals(r.optString("html_url"))' in u and 'url.equals(root+"download/"+tag+"/"+name)' in u,
+ 'section(content,"版本更新");setting(content,"检查更新"' in a and a.count('setting(content,"检查更新"')==1 and a.index('setting(content,"检查更新"')<a.index('section(content,"外观")'),
 ]
 assert all(checks),[i+1 for i,v in enumerate(checks) if not v]
 print(len(checks),'native local persistence/privacy/cloud integration source guards passed')
